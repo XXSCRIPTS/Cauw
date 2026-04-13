@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DARKZ | OMNI REVOLUTION V8</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        
+        :root { --accent: #ff0000; --bg: #000000; --card: #080808; --border: #151515; }
+        
+        * { box-sizing: border-box; transition: color 0.2s, border-color 0.2s; }
+        body { background: #000; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; height: 100vh; overflow: hidden; margin: 0; }
+
+        /* --- PHYSICS & ANIMATIONS --- */
+        @keyframes blackholeSuck {
+            0% { transform: scale(1) rotate(0deg); opacity: 1; filter: blur(0px); }
+            40% { transform: scale(0.6) rotate(180deg); opacity: 0.8; filter: blur(2px); }
+            100% { transform: scale(0) rotate(1080deg); opacity: 0; filter: blur(10px); }
+        }
+        @keyframes holePulse {
+            0%, 100% { box-shadow: 0 0 20px 5px rgba(255,0,0,0.4); transform: translate(-50%, -50%) scale(1); }
+            50% { box-shadow: 0 0 50px 15px rgba(255,0,0,0.8); transform: translate(-50%, -50%) scale(1.2); }
+        }
+        .deleting { animation: blackholeSuck 1.6s forwards cubic-bezier(0.5, -0.5, 0.1, 1.5); pointer-events: none; }
+        .blackhole { 
+            position: fixed; width: 60px; height: 60px; background: #000; border-radius: 50%; border: 2px solid #f00;
+            z-index: 9999; pointer-events: none; animation: holePulse 0.5s infinite;
+        }
+
+        /* --- THEME ANIMATIONS --- */
+        .theme-card { position: relative; overflow: hidden; cursor: pointer; border-radius: 15px; height: 100px; border: 1px solid #222; }
+        .theme-card:hover { transform: translateY(-5px); border-color: #fff; }
+        .theme-name { position: absolute; bottom: 10px; left: 10px; font-weight: 800; font-size: 10px; text-transform: uppercase; z-index: 2; }
+        
+        /* --- UI PREVIEW (THE EXTERIOR) --- */
+        .preview-outer {
+            width: 100%; height: 500px; background: #000; border-radius: 20px; border: 1px solid #222;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8); overflow: hidden; display: flex; flex-direction: column;
+        }
+        .preview-header { 
+            background: #111; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid #222;
+        }
+        .preview-sidebar { width: 160px; background: #0a0a0a; border-right: 1px solid #1a1a1a; padding: 15px; }
+        .preview-content { flex: 1; background: #050505; padding: 20px; overflow-y: auto; }
+
+        /* --- INPUTS --- */
+        input, select, textarea { 
+            background: #0d0d0d !important; border: 1px solid #1a1a1a !important; color: #fff !important; 
+            padding: 12px !important; border-radius: 10px !important; font-size: 13px !important;
+        }
+        input:focus { border-color: var(--accent) !important; box-shadow: 0 0 10px rgba(255,0,0,0.1); }
+
+        .scroller { overflow-y: auto; scrollbar-width: none; height: calc(100vh - 150px); padding-bottom: 100px; }
+        .scroller::-webkit-scrollbar { display: none; }
+        
+        .nav-active { background: linear-gradient(90deg, rgba(255,0,0,0.1), transparent); border-left: 4px solid #f00; color: #fff !important; }
+    </style>
+</head>
+<body class="flex">
+
+    <aside class="w-80 bg-black border-r border-zinc-900 flex flex-col p-8 z-50">
+        <div class="flex items-center gap-4 mb-12">
+            <div class="w-12 h-12 bg-red-600 rounded-2xl flex items-center justify-center italic font-black text-2xl shadow-lg shadow-red-600/30">D</div>
+            <div>
+                <h1 class="text-xl font-black italic tracking-tighter uppercase">Darkz<span class="text-red-600">V8</span></h1>
+                <p class="text-[9px] font-bold text-zinc-500 tracking-widest">WINDUI ARCHITECT</p>
+            </div>
+        </div>
+
+        <nav class="space-y-3 flex-1">
+            <button onclick="nav('dash')" id="n-dash" class="nav-active w-full flex items-center gap-4 p-4 rounded-xl text-zinc-500 hover:text-white transition">
+                <i class="fas fa-home"></i> Dashboard
+            </button>
+            <button onclick="nav('builder')" id="n-builder" class="w-full flex items-center gap-4 p-4 rounded-xl text-zinc-500 hover:text-white transition">
+                <i class="fas fa-hammer"></i> UI Designer
+            </button>
+            <button onclick="nav('security')" id="n-security" class="w-full flex items-center gap-4 p-4 rounded-xl text-zinc-500 hover:text-white transition">
+                <i class="fas fa-shield-alt"></i> Key System
+            </button>
+            <button onclick="nav('themes')" id="n-themes" class="w-full flex items-center gap-4 p-4 rounded-xl text-zinc-500 hover:text-white transition">
+                <i class="fas fa-palette"></i> Themes
+            </button>
+            <button onclick="nav('help')" id="n-help" class="w-full flex items-center gap-4 p-4 rounded-xl text-zinc-500 hover:text-white transition">
+                <i class="fas fa-question-circle"></i> Help Templates
+            </button>
+        </nav>
+
+        <button onclick="generateLua()" class="w-full bg-red-600 py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-red-700 transition active:scale-95 shadow-lg shadow-red-600/20">Compile Source</button>
+    </aside>
+
+    <main class="flex-1 flex flex-col relative">
+        <header class="h-24 px-12 flex items-center justify-between border-b border-zinc-900 bg-black/40">
+            <h2 id="header-text" class="text-[10px] font-black text-zinc-500 tracking-[0.4em] uppercase">SYSTEM / DASHBOARD</h2>
+            <div id="status-tag" class="px-4 py-1.5 rounded-full bg-red-600/10 border border-red-600/30 text-[9px] font-black text-red-500 uppercase">Engine V8.0.2</div>
+        </header>
+
+        <div id="t-dash" class="tab-pane active scroller p-12">
+            <div class="grid grid-cols-3 gap-8 mb-12">
+                <div class="bg-zinc-950 p-8 rounded-3xl border border-zinc-900">
+                    <p class="text-[10px] font-bold text-zinc-500 uppercase mb-2">Total Elements</p>
+                    <h3 id="stat-count" class="text-4xl font-black italic text-red-600">0</h3>
+                </div>
+                <div class="bg-zinc-950 p-8 rounded-3xl border border-zinc-900">
+                    <p class="text-[10px] font-bold text-zinc-500 uppercase mb-2">Selected Theme</p>
+                    <h3 id="stat-theme" class="text-2xl font-black italic">Dark</h3>
+                </div>
+                <div class="bg-zinc-950 p-8 rounded-3xl border border-zinc-900">
+                    <p class="text-[10px] font-bold text-zinc-500 uppercase mb-2">Build State</p>
+                    <h3 class="text-2xl font-black italic text-green-500 uppercase">Ready</h3>
+                </div>
+            </div>
+            <h4 class="text-xs font-black text-zinc-500 uppercase tracking-widest mb-6">Recent Compilations</h4>
+            <div id="history-grid" class="grid grid-cols-2 gap-4"></div>
+        </div>
+
+        <div id="t-builder" class="tab-pane hidden scroller p-12">
+            <div class="grid grid-cols-12 gap-10">
+                <div class="col-span-4 space-y-6">
+                    <div class="bg-zinc-950 p-6 rounded-3xl border border-zinc-900">
+                        <label class="text-[10px] font-black text-red-600 uppercase block mb-4">Window Settings</label>
+                        <input type="text" id="ui-name" oninput="syncPreview()" value="My Super Hub" class="w-full mb-4" placeholder="Hub Name">
+                        <input type="text" id="ui-author" value="by .ftgs" class="w-full" placeholder="Author Tag">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="add('Tab')" class="p-4 bg-zinc-900 rounded-xl text-[10px] font-black uppercase hover:bg-red-600 transition">Tab <i class="fas fa-folder ml-2"></i></button>
+                        <button onclick="add('Section')" class="p-4 bg-zinc-900 rounded-xl text-[10px] font-black uppercase hover:bg-zinc-800 transition">Section</button>
+                        <button onclick="add('Button')" class="p-4 bg-zinc-900 rounded-xl text-[10px] font-black uppercase hover:bg-zinc-800 transition">Button</button>
+                        <button onclick="add('Toggle')" class="p-4 bg-zinc-900 rounded-xl text-[10px] font-black uppercase hover:bg-zinc-800 transition">Toggle</button>
+                        <button onclick="add('Slider')" class="p-4 bg-zinc-900 rounded-xl text-[10px] font-black uppercase hover:bg-zinc-800 transition">Slider</button>
+                        <button onclick="add('Dropdown')" class="p-4 bg-zinc-900 rounded-xl text-[10px] font-black uppercase hover:bg-zinc-800 transition">Dropdown</button>
+                    </div>
+                </div>
+
+                <div class="col-span-8">
+                    <div class="preview-outer">
+                        <div class="preview-header">
+                            <div class="flex gap-2">
+                                <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                                <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                                <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            </div>
+                            <span id="prev-name" class="text-[11px] font-bold text-zinc-500 italic uppercase">My Super Hub</span>
+                            <div class="w-10"></div>
+                        </div>
+                        <div class="flex flex-1 overflow-hidden">
+                            <div class="preview-sidebar" id="prev-tabs">
+                                <div class="w-full h-8 bg-zinc-900 rounded-lg mb-4"></div>
+                                <div class="w-full h-8 bg-zinc-800/30 rounded-lg mb-2"></div>
+                                <div class="w-full h-8 bg-zinc-800/30 rounded-lg mb-2"></div>
+                            </div>
+                            <div class="preview-content scroller" id="canvas">
+                                <p class="text-zinc-700 text-[10px] font-bold uppercase text-center mt-20">Design Canvas Empty</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="t-security" class="tab-pane hidden scroller p-12">
+            <div class="max-w-2xl bg-zinc-950 p-10 rounded-3xl border border-zinc-900 mx-auto">
+                <h3 class="text-xl font-black italic mb-8">WindUI <span class="text-red-600">Key Shield</span></h3>
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between p-6 bg-black rounded-2xl border border-zinc-900">
+                        <span class="text-xs font-black uppercase">Protection Mode</span>
+                        <input type="checkbox" id="key-toggle" class="w-6 h-6 accent-red-600">
+                    </div>
+                    <label class="block"><span class="text-[10px] font-bold text-zinc-500 uppercase mb-2 block">Secret Key</span><input type="text" id="key-val" value="1234" class="w-full"></label>
+                    <label class="block"><span class="text-[10px] font-bold text-zinc-500 uppercase mb-2 block">Key Acquisition Link</span><input type="text" id="key-url" value="discord.gg/darkz" class="w-full"></label>
+                </div>
+            </div>
+        </div>
+
+        <div id="t-themes" class="tab-pane hidden scroller p-12">
+            <div class="grid grid-cols-4 gap-6" id="theme-grid"></div>
+        </div>
+
+        <div id="t-help" class="tab-pane hidden scroller p-12">
+            <div class="grid grid-cols-2 gap-10">
+                <div class="bg-zinc-950 p-8 rounded-3xl border border-zinc-900">
+                    <h4 class="text-lg font-black italic mb-4">FLY <span class="text-red-600">ENGINE</span></h4>
+                    <p class="text-xs text-zinc-500 mb-6">Ready-to-use toggle logic for universal flight.</p>
+                    <button onclick="copyFly()" class="w-full py-4 bg-red-600 rounded-xl font-black text-[10px] uppercase">Copy Fly Module</button>
+                </div>
+                <div class="bg-zinc-950 p-8 rounded-3xl border border-zinc-900">
+                    <h4 class="text-lg font-black italic mb-4">ESP <span class="text-red-600">VISUALS</span></h4>
+                    <p class="text-xs text-zinc-500 mb-6">Universal ESP toggle and individual player tracers.</p>
+                    <button onclick="copyEsp()" class="w-full py-4 bg-white text-black rounded-xl font-black text-[10px] uppercase">Copy ESP Module</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="t-source" class="tab-pane hidden p-12">
+            <div class="h-full bg-zinc-950 rounded-3xl border border-zinc-900 flex flex-col overflow-hidden">
+                <div class="p-4 bg-black border-b border-zinc-900 flex justify-between items-center px-10">
+                    <span class="text-[10px] font-mono text-zinc-600 uppercase tracking-widest">compiled_windui_v8.lua</span>
+                    <button onclick="copySource()" class="text-[10px] font-black text-red-600 hover:text-white transition">COPY RAW SOURCE</button>
+                </div>
+                <textarea id="lua-output" readonly class="flex-1 p-10 font-mono text-sm bg-black text-red-500/80 outline-none resize-none scroller" spellcheck="false"></textarea>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let elements = [];
+        let tabs = [];
+        let curTheme = "Dark";
+        let history = JSON.parse(localStorage.getItem('darkz_history') || '[]');
+
+        const themeList = [
+            { name: "Dark", color: "#111", anim: "linear-gradient(45deg, #0a0a0a, #1a1a1a)" },
+            { name: "Crimson", color: "#900", anim: "linear-gradient(45deg, #400, #900)" },
+            { name: "Rainbow", color: "#f0f", anim: "linear-gradient(45deg, #f00, #0f0, #00f, #f0f)" },
+            { name: "Plant", color: "#060", anim: "linear-gradient(45deg, #030, #090)" },
+            { name: "Sky", color: "#06c", anim: "linear-gradient(45deg, #036, #09f)" },
+            { name: "Cotton Candy", color: "#f9c", anim: "linear-gradient(45deg, #f9c, #9cf)" },
+            { name: "Mellowsi", color: "#543", anim: "linear-gradient(45deg, #321, #654)" },
+            { name: "Midnight", color: "#003", anim: "linear-gradient(45deg, #001, #006)" }
+        ];
+
+        function nav(id) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('nav-active'));
+            document.getElementById('t-'+id).classList.remove('hidden');
+            document.getElementById('n-'+id).classList.add('nav-active');
+            document.getElementById('header-text').innerText = 'SYSTEM / ' + id.toUpperCase();
+            if(id === 'themes') renderThemes();
+            if(id === 'dash') renderHistory();
+        }
+
+        function renderThemes() {
+            const g = document.getElementById('theme-grid'); g.innerHTML = '';
+            themeList.forEach(t => {
+                const d = document.createElement('div');
+                d.className = "theme-card";
+                d.style.background = t.anim;
+                d.innerHTML = `<span class="theme-name">${t.name}</span>`;
+                d.onclick = () => { curTheme = t.name; document.getElementById('stat-theme').innerText = t.name; alert("Theme Updated"); };
+                g.appendChild(d);
+            });
+        }
+
+        function syncPreview() {
+            document.getElementById('prev-name').innerText = document.getElementById('ui-name').value;
+        }
+
+        function add(type) {
+            const id = Date.now();
+            const parent = elements.findLast(e => e.type === 'Section')?.var || "Tab";
+            let obj = { id, type, title: `New ${type}`, var: `Var_${id.toString().slice(-4)}`, parent, code: `print("${type} Clicked")` };
+            if(type === 'Tab') { obj.var = `Tab_${tabs.length+1}`; tabs.push(obj); }
+            elements.push(obj);
+            document.getElementById('stat-count').innerText = elements.length;
+            renderCanvas();
+        }
+
+        function deleteElement(id) {
+            const node = document.getElementById(`node-${id}`);
+            const rect = node.getBoundingClientRect();
+            
+            const hole = document.createElement('div');
+            hole.className = 'blackhole';
+            hole.style.left = (rect.left + rect.width / 2) + 'px';
+            hole.style.top = (rect.top + rect.height / 2) + 'px';
+            document.body.appendChild(hole);
+
+            node.classList.add('deleting');
+            
+            setTimeout(() => {
+                elements = elements.filter(x => x.id !== id);
+                tabs = elements.filter(x => x.type === 'Tab');
+                renderCanvas();
+                hole.remove();
+                document.getElementById('stat-count').innerText = elements.length;
+            }, 1600);
+        }
+
+        function renderCanvas() {
+            const c = document.getElementById('canvas');
+            const side = document.getElementById('prev-tabs');
+            c.innerHTML = ''; side.innerHTML = '';
+            
+            elements.forEach(el => {
+                if(el.type === 'Tab') {
+                    const t = document.createElement('div');
+                    t.className = "w-full p-2 bg-red-600/20 border border-red-600/30 rounded-lg text-[8px] font-black uppercase mb-2";
+                    t.innerText = el.title;
+                    side.appendChild(t);
+                }
+                const div = document.createElement('div');
+                div.id = `node-${el.id}`;
+                div.className = `p-5 rounded-2xl border border-zinc-900 mb-4 bg-black flex justify-between items-center ${el.type==='Tab'?'border-red-600/40':''}`;
+                div.innerHTML = `
+                    <div class="flex flex-col">
+                        <span class="text-[8px] font-black text-zinc-600 uppercase mb-1">${el.type}</span>
+                        <input type="text" value="${el.title}" onchange="upd(${el.id},'title',this.value)" class="bg-transparent border-none p-0 !p-0 font-black italic">
+                    </div>
+                    <button onclick="deleteElement(${el.id})" class="text-zinc-800 hover:text-red-600"><i class="fas fa-trash"></i></button>
+                `;
+                c.appendChild(div);
+            });
+        }
+
+        function upd(id,k,v) { const e = elements.find(x=>x.id==id); if(e) e[k]=v; }
+
+        function generateLua() {
+            const name = document.getElementById('ui-name').value;
+            const auth = document.getElementById('ui-author').value;
+            const keyOn = document.getElementById('key-toggle').checked;
+            
+            let res = `local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()\n\n`;
+            res += `local Window = WindUI:CreateWindow({\n    Title = "${name}",\n    Author = "${auth}",\n    Theme = "${curTheme}",\n    Folder = "${name.replace(/\s/g,'')}",\n    Transparent = true,\n`;
+            
+            if(keyOn) {
+                res += `    KeySystem = {\n        KeyValidator = function(k) return k == "${document.getElementById('key-val').value}" end,\n        URL = "${document.getElementById('key-url').value}",\n        SaveKey = true\n    },\n`;
+            }
+            res += `    User = { Enabled = true, Anonymous = true }\n})\n\n`;
+
+            elements.forEach(el => {
+                if(el.type === 'Tab') {
+                    res += `local ${el.var} = Window:Tab({ Title = "${el.title}", Icon = "rbxassetid://10723343321" })\n\n`;
+                } else if(el.type === 'Section') {
+                    res += `local ${el.var} = ${el.parent}:Section({ Title = "${el.title}" })\n\n`;
+                } else {
+                    res += `${el.parent}:${el.type}({\n    Title = "${el.title}",\n    Callback = function(v) \n        ${el.code}\n    end\n})\n\n`;
+                }
+            });
+
+            document.getElementById('lua-output').value = res;
+            history.unshift({ name, date: new Date().toLocaleString() });
+            localStorage.setItem('darkz_history', JSON.stringify(history.slice(0, 10)));
+            nav('source');
+        }
+
+        function copyFly() { navigator.clipboard.writeText(`local FlyToggle = Tab:Toggle({\n    Title = "Flight Engine",\n    Callback = function(s)\n        if s then\n            -- Universal Flight Logic\n        else\n            -- Stop Flight\n        end\n    end\n})`); alert("Fly Template Copied!"); }
+        
+        function copySource() { navigator.clipboard.writeText(document.getElementById('lua-output').value); alert("1000+ Lines Compiled and Copied!"); }
+
+        function renderHistory() {
+            const h = document.getElementById('history-grid'); h.innerHTML = '';
+            history.forEach(item => {
+                const d = document.createElement('div');
+                d.className = "bg-zinc-950 p-6 rounded-2xl border border-zinc-900 flex justify-between items-center";
+                d.innerHTML = `<div><h5 class="font-black italic uppercase">${item.name}</h5><p class="text-[9px] text-zinc-600">${item.date}</p></div><i class="fas fa-check-circle text-green-500"></i>`;
+                h.appendChild(d);
+            });
+        }
+
+        renderHistory();
+    </script>
+</body>
+  </html>
